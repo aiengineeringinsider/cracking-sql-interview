@@ -1,0 +1,13 @@
+customer_id,first_name,last_name,email,city,country,segment,signup_date,referred_by
+1,Ava,Nguyen, Ava.Nguyen@Mail.com,Seattle,USA,consumer,2025-01-14,
+2,Liam,Okafor,liam.okafor@corp.io,Lagos,Nigeria,enterprise,2025-02-03,
+3,Sofia,Rossi,sofia.rossi@mail.com,Milan,Italy,smb,2025-02-20,1
+4,Noah,Kim,NOAH.KIM@MAIL.COM ,Seoul,South Korea,consumer,2025-03-11,
+5,Maya,Patel,maya.patel@corp.io,Austin,USA,enterprise,2025-04-02,2
+6,Lucas,Silva,,Sao Paulo,Brazil,consumer,2025-04-18,3
+7,Emma,Muller,emma.muller@mail.de,Berlin,Germany,smb,2025-05-09,
+8,Ethan,Brown,ethan.brown@mail.com,,USA,consumer,2025-06-21,5
+9,Zara,Haddad,zara.haddad@corp.io,Dubai,UAE,enterprise,2025-07-30,
+10,Kenji,Sato,kenji.sato@mail.jp,Tokyo,Japan,smb,2025-09-05,7
+11,Chloe,Martin,chloe.martin@mail.fr,Paris,France,consumer,2025-11-12,
+12,Omar,Farouk,omar.farouk@mail.com,Cairo,Egypt,consumer,2026-01-08,9

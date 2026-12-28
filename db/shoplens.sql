@@ -1,0 +1,226 @@
+-- ShopLens sample database for "Cracking SQL 2027" (PostgreSQL 16)
+DROP TABLE IF EXISTS events, order_items, orders, products, customers, employees CASCADE;
+
+CREATE TABLE customers (
+  customer_id  INT PRIMARY KEY,
+  first_name   TEXT NOT NULL,
+  last_name    TEXT NOT NULL,
+  email        TEXT,
+  city         TEXT,
+  country      TEXT NOT NULL,
+  segment      TEXT NOT NULL CHECK (segment IN ('consumer','smb','enterprise')),
+  signup_date  DATE NOT NULL,
+  referred_by  INT REFERENCES customers(customer_id)
+);
+
+CREATE TABLE products (
+  product_id    INT PRIMARY KEY,
+  product_name  TEXT NOT NULL,
+  category      TEXT NOT NULL,
+  unit_price    NUMERIC(10,2) NOT NULL CHECK (unit_price > 0),
+  launched_on   DATE NOT NULL,
+  discontinued  BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE orders (
+  order_id     INT PRIMARY KEY,
+  customer_id  INT NOT NULL REFERENCES customers(customer_id),
+  order_date   TIMESTAMP NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('pending','shipped','delivered','returned','cancelled')),
+  channel      TEXT NOT NULL CHECK (channel IN ('web','app','store')),
+  discount     NUMERIC(4,2)
+);
+
+CREATE TABLE order_items (
+  order_id    INT REFERENCES orders(order_id),
+  line_no     INT,
+  product_id  INT NOT NULL REFERENCES products(product_id),
+  quantity    INT NOT NULL CHECK (quantity > 0),
+  unit_price  NUMERIC(10,2) NOT NULL,
+  PRIMARY KEY (order_id, line_no)
+);
+
+CREATE TABLE employees (
+  employee_id  INT PRIMARY KEY,
+  full_name    TEXT NOT NULL,
+  title        TEXT NOT NULL,
+  department   TEXT NOT NULL,
+  manager_id   INT REFERENCES employees(employee_id),
+  hire_date    DATE NOT NULL,
+  salary       NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE events (
+  event_id    INT PRIMARY KEY,
+  customer_id INT NOT NULL REFERENCES customers(customer_id),
+  event_type  TEXT NOT NULL,
+  event_time  TIMESTAMP NOT NULL,
+  properties  JSONB
+);
+
+INSERT INTO customers VALUES
+  (1, 'Ava', 'Nguyen', ' Ava.Nguyen@Mail.com', 'Seattle', 'USA', 'consumer', '2025-01-14', NULL),
+  (2, 'Liam', 'Okafor', 'liam.okafor@corp.io', 'Lagos', 'Nigeria', 'enterprise', '2025-02-03', NULL),
+  (3, 'Sofia', 'Rossi', 'sofia.rossi@mail.com', 'Milan', 'Italy', 'smb', '2025-02-20', 1),
+  (4, 'Noah', 'Kim', 'NOAH.KIM@MAIL.COM ', 'Seoul', 'South Korea', 'consumer', '2025-03-11', NULL),
+  (5, 'Maya', 'Patel', 'maya.patel@corp.io', 'Austin', 'USA', 'enterprise', '2025-04-02', 2),
+  (6, 'Lucas', 'Silva', NULL, 'Sao Paulo', 'Brazil', 'consumer', '2025-04-18', 3),
+  (7, 'Emma', 'Muller', 'emma.muller@mail.de', 'Berlin', 'Germany', 'smb', '2025-05-09', NULL),
+  (8, 'Ethan', 'Brown', 'ethan.brown@mail.com', NULL, 'USA', 'consumer', '2025-06-21', 5),
+  (9, 'Zara', 'Haddad', 'zara.haddad@corp.io', 'Dubai', 'UAE', 'enterprise', '2025-07-30', NULL),
+  (10, 'Kenji', 'Sato', 'kenji.sato@mail.jp', 'Tokyo', 'Japan', 'smb', '2025-09-05', 7),
+  (11, 'Chloe', 'Martin', 'chloe.martin@mail.fr', 'Paris', 'France', 'consumer', '2025-11-12', NULL),
+  (12, 'Omar', 'Farouk', 'omar.farouk@mail.com', 'Cairo', 'Egypt', 'consumer', '2026-01-08', 9);
+
+INSERT INTO products VALUES
+  (101, 'Aurora Laptop 14', 'Computers', 1299.0, '2024-09-01', FALSE),
+  (102, 'Nimbus Laptop 16', 'Computers', 1899.0, '2025-03-15', FALSE),
+  (103, 'Pulse Earbuds', 'Audio', 149.0, '2024-05-10', FALSE),
+  (104, 'Echo Studio Headphones', 'Audio', 349.0, '2023-11-20', TRUE),
+  (105, 'Vista 27 Monitor', 'Displays', 429.0, '2024-02-01', FALSE),
+  (106, 'Vista 32 Curved Monitor', 'Displays', 689.0, '2025-06-01', FALSE),
+  (107, 'Glide Mouse', 'Accessories', 59.0, '2023-08-15', FALSE),
+  (108, 'Forge Mechanical Keyboard', 'Accessories', 139.0, '2024-10-05', FALSE),
+  (109, 'Dock Pro USB-C Hub', 'Accessories', 89.0, '2025-01-20', FALSE),
+  (110, 'Orbit Webcam 4K', 'Video', 199.0, '2026-02-10', FALSE);
+
+INSERT INTO orders VALUES
+  (1001, 1, '2026-01-03 16:00:00', 'delivered', 'app', 0.05),
+  (1002, 2, '2026-01-16 18:15:00', 'delivered', 'app', 0.15),
+  (1003, 3, '2026-01-28 17:15:00', 'delivered', 'app', NULL),
+  (1004, 4, '2026-02-08 11:45:00', 'delivered', 'app', 0.1),
+  (1005, 5, '2026-02-18 16:30:00', 'returned', 'web', NULL),
+  (1006, 6, '2026-03-03 10:00:00', 'pending', 'store', 0.1),
+  (1007, 7, '2026-03-10 13:00:00', 'returned', 'web', 0.1),
+  (1008, 8, '2026-03-24 09:15:00', 'delivered', 'web', 0.15),
+  (1009, 9, '2026-04-07 16:45:00', 'delivered', 'app', 0.05),
+  (1010, 10, '2026-04-13 18:00:00', 'shipped', 'app', 0.15),
+  (1011, 12, '2026-04-29 10:30:00', 'shipped', 'app', NULL),
+  (1012, 3, '2026-05-06 14:15:00', 'cancelled', 'store', 0.05),
+  (1013, 2, '2026-05-18 18:30:00', 'delivered', 'app', NULL),
+  (1014, 2, '2026-05-26 12:30:00', 'shipped', 'web', NULL),
+  (1015, 12, '2026-06-10 12:30:00', 'cancelled', 'app', 0.1),
+  (1016, 5, '2026-06-17 12:45:00', 'returned', 'store', NULL),
+  (1017, 10, '2026-06-29 19:30:00', 'shipped', 'app', 0.15),
+  (1018, 1, '2026-07-13 16:30:00', 'delivered', 'web', NULL),
+  (1019, 5, '2026-07-25 12:00:00', 'delivered', 'web', NULL),
+  (1020, 2, '2026-08-06 20:15:00', 'shipped', 'web', 0.05),
+  (1021, 1, '2026-08-17 16:15:00', 'delivered', 'app', 0.05),
+  (1022, 10, '2026-08-27 13:00:00', 'delivered', 'web', 0.1),
+  (1023, 10, '2026-09-04 16:00:00', 'delivered', 'app', 0.15),
+  (1024, 2, '2026-09-15 09:45:00', 'delivered', 'store', NULL),
+  (1025, 2, '2026-09-25 19:00:00', 'delivered', 'web', NULL),
+  (1026, 2, '2026-10-10 16:30:00', 'cancelled', 'web', NULL),
+  (1027, 9, '2026-10-16 10:30:00', 'delivered', 'app', 0.05),
+  (1028, 4, '2026-10-28 18:45:00', 'pending', 'app', NULL),
+  (1029, 10, '2026-11-07 19:00:00', 'delivered', 'web', NULL),
+  (1030, 7, '2026-11-24 16:00:00', 'delivered', 'store', NULL);
+
+INSERT INTO order_items VALUES
+  (1001, 1, 107, 1, 59.0),
+  (1002, 1, 102, 1, 1899.0),
+  (1002, 2, 106, 1, 689.0),
+  (1002, 3, 103, 1, 149.0),
+  (1003, 1, 107, 2, 59.0),
+  (1004, 1, 104, 1, 349.0),
+  (1005, 1, 107, 1, 59.0),
+  (1005, 2, 102, 1, 1899.0),
+  (1006, 1, 107, 1, 59.0),
+  (1006, 2, 102, 1, 1899.0),
+  (1006, 3, 104, 1, 349.0),
+  (1007, 1, 103, 1, 149.0),
+  (1008, 1, 106, 3, 689.0),
+  (1008, 2, 105, 2, 429.0),
+  (1009, 1, 108, 1, 139.0),
+  (1010, 1, 109, 1, 89.0),
+  (1010, 2, 103, 1, 149.0),
+  (1010, 3, 102, 1, 1899.0),
+  (1011, 1, 108, 1, 139.0),
+  (1011, 2, 103, 3, 149.0),
+  (1012, 1, 101, 1, 1299.0),
+  (1012, 2, 104, 1, 349.0),
+  (1012, 3, 108, 1, 139.0),
+  (1013, 1, 104, 1, 349.0),
+  (1013, 2, 107, 1, 59.0),
+  (1013, 3, 103, 1, 149.0),
+  (1014, 1, 101, 1, 1299.0),
+  (1014, 2, 103, 2, 149.0),
+  (1015, 1, 102, 3, 1899.0),
+  (1015, 2, 109, 2, 89.0),
+  (1016, 1, 103, 1, 149.0),
+  (1017, 1, 101, 1, 1299.0),
+  (1018, 1, 104, 2, 349.0),
+  (1019, 1, 108, 3, 139.0),
+  (1020, 1, 109, 3, 89.0),
+  (1021, 1, 102, 1, 1899.0),
+  (1022, 1, 101, 2, 1299.0),
+  (1022, 2, 103, 3, 149.0),
+  (1023, 1, 104, 1, 349.0),
+  (1024, 1, 107, 1, 59.0),
+  (1024, 2, 108, 1, 139.0),
+  (1025, 1, 109, 1, 89.0),
+  (1025, 2, 102, 1, 1899.0),
+  (1025, 3, 105, 2, 429.0),
+  (1026, 1, 105, 2, 429.0),
+  (1027, 1, 101, 1, 1299.0),
+  (1027, 2, 106, 2, 689.0),
+  (1028, 1, 108, 1, 139.0),
+  (1028, 2, 105, 1, 429.0),
+  (1029, 1, 108, 3, 139.0),
+  (1029, 2, 102, 1, 1899.0),
+  (1030, 1, 105, 1, 429.0),
+  (1030, 2, 107, 1, 59.0);
+
+INSERT INTO employees VALUES
+  (1, 'Grace Hopper', 'CEO', 'Executive', NULL, '2019-01-07', 310000),
+  (2, 'Alan Chen', 'VP Engineering', 'Engineering', 1, '2019-06-03', 245000),
+  (3, 'Priya Raman', 'VP Sales', 'Sales', 1, '2020-02-17', 230000),
+  (4, 'Diego Torres', 'Engineering Manager', 'Engineering', 2, '2020-09-14', 190000),
+  (5, 'Hana Yamada', 'Senior Data Analyst', 'Analytics', 2, '2021-04-05', 152000),
+  (6, 'Marcus Lee', 'Software Engineer', 'Engineering', 4, '2022-01-10', 148000),
+  (7, 'Fatima Zahra', 'Software Engineer', 'Engineering', 4, '2023-03-20', 141000),
+  (8, 'Oliver Grant', 'Account Executive', 'Sales', 3, '2021-11-01', 118000),
+  (9, 'Nadia Ivanova', 'Account Executive', 'Sales', 3, '2024-05-13', 109000),
+  (10, 'Samuel Ade', 'Data Analyst', 'Analytics', 5, '2025-02-24', 98000);
+
+INSERT INTO events VALUES
+  (1, 1, 'page_view', '2026-11-02 11:00:00', '{"page": "/audio", "device": "desktop"}'),
+  (2, 1, 'search', '2026-11-02 11:04:00', '{"query": "monitor 4k", "device": "desktop"}'),
+  (3, 1, 'page_view', '2026-11-02 11:53:00', '{"page": "/cart", "device": "desktop"}'),
+  (4, 1, 'search', '2026-11-02 12:05:00', '{"query": "monitor 4k", "device": "desktop"}'),
+  (5, 1, 'page_view', '2026-11-02 12:17:00', '{"page": "/home", "device": "desktop"}'),
+  (6, 1, 'page_view', '2026-11-02 13:04:00', '{"page": "/home", "device": "mobile"}'),
+  (7, 1, 'search', '2026-11-02 13:06:00', '{"query": "monitor 4k", "device": "desktop"}'),
+  (8, 2, 'page_view', '2026-11-02 14:00:00', '{"page": "/home", "device": "desktop"}'),
+  (9, 2, 'search', '2026-11-02 14:12:00', '{"query": "laptop", "device": "desktop"}'),
+  (10, 2, 'page_view', '2026-11-02 14:16:00', '{"page": "/cart", "device": "desktop"}'),
+  (11, 2, 'add_to_cart', '2026-11-02 14:18:00', '{"page": "/cart", "device": "mobile"}'),
+  (12, 2, 'page_view', '2026-11-02 15:10:00', '{"page": "/home", "device": "mobile"}'),
+  (13, 2, 'search', '2026-11-02 15:17:00', '{"query": "monitor 4k", "device": "mobile"}'),
+  (14, 2, 'page_view', '2026-11-02 15:24:00', '{"page": "/cart", "device": "desktop"}'),
+  (15, 2, 'add_to_cart', '2026-11-02 15:31:00', '{"page": "/cart", "device": "desktop"}'),
+  (16, 2, 'purchase', '2026-11-02 15:35:00', '{"page": "/home", "device": "mobile", "amount": 149}'),
+  (17, 3, 'page_view', '2026-11-02 17:00:00', '{"page": "/laptops", "device": "mobile"}'),
+  (18, 3, 'search', '2026-11-02 17:07:00', '{"query": "monitor 4k", "device": "desktop"}'),
+  (19, 3, 'page_view', '2026-11-02 17:14:00', '{"page": "/cart", "device": "mobile"}'),
+  (20, 3, 'page_view', '2026-11-02 20:26:00', '{"page": "/cart", "device": "mobile"}'),
+  (21, 3, 'search', '2026-11-02 20:38:00', '{"query": "earbuds", "device": "mobile"}'),
+  (22, 3, 'page_view', '2026-11-02 21:35:00', '{"page": "/audio", "device": "mobile"}'),
+  (23, 3, 'search', '2026-11-02 21:39:00', '{"query": "laptop", "device": "desktop"}'),
+  (24, 5, 'page_view', '2026-11-02 23:00:00', '{"page": "/laptops", "device": "desktop"}'),
+  (25, 5, 'search', '2026-11-02 23:02:00', '{"query": "earbuds", "device": "desktop"}'),
+  (26, 5, 'page_view', '2026-11-03 00:33:00', '{"page": "/audio", "device": "desktop"}'),
+  (27, 5, 'search', '2026-11-03 00:40:00', '{"query": "monitor 4k", "device": "desktop"}'),
+  (28, 5, 'page_view', '2026-11-03 00:47:00', '{"page": "/laptops", "device": "desktop"}'),
+  (29, 5, 'add_to_cart', '2026-11-03 00:51:00', '{"page": "/cart", "device": "desktop"}'),
+  (30, 5, 'purchase', '2026-11-03 00:52:00', '{"page": "/cart", "device": "desktop", "amount": 149}'),
+  (31, 5, 'page_view', '2026-11-03 03:59:00', '{"page": "/laptops", "device": "desktop"}'),
+  (32, 5, 'search', '2026-11-03 04:03:00', '{"query": "monitor 4k", "device": "mobile"}'),
+  (33, 5, 'page_view', '2026-11-03 04:07:00', '{"page": "/laptops", "device": "mobile"}'),
+  (34, 8, 'page_view', '2026-11-03 08:00:00', '{"page": "/home", "device": "mobile"}'),
+  (35, 8, 'search', '2026-11-03 08:12:00', '{"query": "monitor 4k", "device": "desktop"}'),
+  (36, 8, 'page_view', '2026-11-03 08:58:00', '{"page": "/home", "device": "mobile"}'),
+  (37, 8, 'search', '2026-11-03 09:10:00', '{"query": "earbuds", "device": "desktop"}'),
+  (38, 8, 'page_view', '2026-11-03 09:14:00', '{"page": "/laptops", "device": "desktop"}'),
+  (39, 8, 'add_to_cart', '2026-11-03 09:26:00', '{"page": "/audio", "device": "desktop"}'),
+  (40, 8, 'purchase', '2026-11-03 09:33:00', '{"page": "/home", "device": "desktop", "amount": 149}');

@@ -1,0 +1,15 @@
+BEGIN
+ product_id 
+------------
+        103
+        105
+(2 rows)
+
+ pg_sleep 
+----------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+COMMIT

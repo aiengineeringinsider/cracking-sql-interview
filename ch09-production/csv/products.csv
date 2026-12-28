@@ -1,0 +1,11 @@
+product_id,product_name,category,unit_price,launched_on,discontinued
+101,Aurora Laptop 14,Computers,1299.00,2024-09-01,f
+102,Nimbus Laptop 16,Computers,1899.00,2025-03-15,f
+103,Pulse Earbuds,Audio,149.00,2024-05-10,f
+104,Echo Studio Headphones,Audio,349.00,2023-11-20,t
+105,Vista 27 Monitor,Displays,429.00,2024-02-01,f
+106,Vista 32 Curved Monitor,Displays,689.00,2025-06-01,f
+107,Glide Mouse,Accessories,59.00,2023-08-15,f
+108,Forge Mechanical Keyboard,Accessories,139.00,2024-10-05,f
+109,Dock Pro USB-C Hub,Accessories,89.00,2025-01-20,f
+110,Orbit Webcam 4K,Video,199.00,2026-02-10,f

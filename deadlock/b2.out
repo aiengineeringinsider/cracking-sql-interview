@@ -1,0 +1,16 @@
+Timing is on.
+BEGIN
+Time: 0.120 ms
+ product_id 
+------------
+        103
+        105
+(2 rows)
+
+Time: 698.979 ms
+UPDATE 1
+Time: 0.211 ms
+UPDATE 1
+Time: 0.060 ms
+COMMIT
+Time: 0.151 ms
